@@ -1,0 +1,24 @@
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <http://schema.org/>
+SELECT ?key (COUNT(DISTINCT ?record) AS ?recordCount)
+       (GROUP_CONCAT(DISTINCT ?record; SEPARATOR="|") AS ?records) WHERE {
+  VALUES ?key {
+    "Morus"
+    "Quercus robur"
+    "say \"hi\"\\\n"
+  }
+  { BIND("_" AS ?record) }
+  UNION {
+    ?item wdt:P225 ?key
+    { BIND("item" AS ?field) BIND("" AS ?value) }
+    UNION { ?item wdt:P105/rdfs:label ?value . FILTER(LANG(?value) = "en") BIND("rank" AS ?field) }
+    UNION {
+      VALUES (?predicate ?field) { (wdt:P10585 "P10585") (wdt:P846 "P846") }
+      ?item ?predicate ?value .
+    }
+    BIND(CONCAT(STRAFTER(STR(?item), "http://www.wikidata.org/entity/"), ",", ?field, ",", ENCODE_FOR_URI(STR(?value))) AS ?record)
+  }
+}
+GROUP BY ?key

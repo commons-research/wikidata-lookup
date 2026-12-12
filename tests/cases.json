@@ -1,0 +1,288 @@
+{
+  "qid": [
+    {"input": "Q42", "form": "bare", "answer": "Q42"},
+    {"input": "Q1", "form": "bare", "answer": "Q1"},
+    {"input": "Q18446744073709551615", "form": "bare", "answer": "Q18446744073709551615"},
+    {"input": "Q18446744073709551616", "form": "bare", "error": "Identifier"},
+    {"input": "Q0042", "form": "bare", "error": "Identifier"},
+    {"input": "q42", "form": "bare", "error": "Identifier"},
+    {"input": "Q", "form": "bare", "error": "Identifier"},
+    {"input": "Q0", "form": "bare", "error": "Identifier"},
+    {"input": "42", "form": "bare", "error": "Identifier"},
+    {"input": " Q42", "form": "bare", "error": "Identifier"},
+    {"input": "Q42 ", "form": "bare", "error": "Identifier"},
+    {"input": "Q+42", "form": "bare", "error": "Identifier"},
+    {"input": "Q-1", "form": "bare", "error": "Identifier"},
+    {"input": "P42", "form": "bare", "error": "Identifier"},
+    {"input": "http://www.wikidata.org/entity/Q42", "form": "bare", "error": "Identifier"},
+    {"input": "http://www.wikidata.org/entity/Q42", "form": "iri", "answer": "Q42"},
+    {"input": "https://www.wikidata.org/entity/Q42", "form": "iri", "answer": "Q42"},
+    {"input": "http://www.wikidata.org/entity/Q0042", "form": "iri", "error": "Identifier"},
+    {"input": "http://example.org/Q42", "form": "iri", "error": "Iri"},
+    {"input": "http://www.wikidata.org/wiki/Q42", "form": "iri", "error": "Iri"},
+    {"input": "Q42", "form": "iri", "error": "Iri"}
+  ],
+  "order": ["Q9", "Q10", "Q100", "Q44789", "Q1651414"],
+  "fields": [
+    {"add": [["property", "P846"], ["property", "P10585"], ["pattern", "rank"], ["pattern", "label_en"]]},
+    {"add": [["property", "P0846"]], "error": "Property"},
+    {"add": [["property", "846"]], "error": "Property"},
+    {"add": [["property", "wdt:P846"]], "error": "Property"},
+    {"add": [["property", "P"]], "error": "Property"},
+    {"add": [["pattern", ""]], "error": "Name"},
+    {"add": [["pattern", "a,b"]], "error": "Name"},
+    {"add": [["pattern", "rank\""]], "error": "Name"},
+    {"add": [["property", "P846"], ["property", "P846"]], "error": "Duplicate"},
+    {"add": [["property", "P846"], ["pattern", "P846"]], "error": "Duplicate"},
+    {"add": [["pattern", "rank"], ["pattern", "rank"]], "error": "Duplicate"}
+  ],
+  "queries": [
+    {"lookup": "value", "keys": ["Quercus robur", "Morus", "say \"hi\"\\\n"], "query": "queries/value.rq"},
+    {"lookup": "item", "keys": ["Q165145", "Q42", "Q999999999999"], "query": "queries/item.rq"}
+  ],
+  "replies": [
+    {
+      "case": "every requested key with its presence record",
+      "lookup": "value",
+      "keys": ["Quercus robur", "Morus", "Nothing"],
+      "bindings": [
+        ["Quercus robur", "5", "_|Q165145,item,|Q165145,rank,species|Q165145,P846,2878688|Q165145,P10585,4R5YN"],
+        ["Morus", "3", "_|Q44789,item,|Q1651414,item,"],
+        ["Nothing", "1", "_"]
+      ],
+      "answer": {
+        "Quercus robur": {"Q165145": {"rank": ["species"], "P846": ["2878688"], "P10585": ["4R5YN"]}},
+        "Morus": {"Q44789": {}, "Q1651414": {}},
+        "Nothing": {}
+      }
+    },
+    {
+      "case": "several values of one field are all kept",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "5", "_|Q165145,item,|Q165145,rank,species|Q165145,rank,variety%20group|Q165145,P10585,4R5YN"]],
+      "answer": {"Quercus robur": {"Q165145": {"rank": ["species", "variety group"], "P10585": ["4R5YN"]}}}
+    },
+    {
+      "case": "percent-encoded values decode to UTF-8",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "3", "_|Q165145,item,|Q165145,rank,esp%C3%A8ce%2C%7C"]],
+      "answer": {"Quercus robur": {"Q165145": {"rank": ["espèce,|"]}}}
+    },
+    {
+      "case": "no requested keys and no bindings",
+      "lookup": "value",
+      "keys": [],
+      "bindings": [],
+      "answer": {}
+    },
+    {
+      "case": "a requested key missing from the reply",
+      "lookup": "value",
+      "keys": ["Quercus robur", "Morus"],
+      "bindings": [["Quercus robur", "2", "_|Q165145,item,"]],
+      "error": "MissingKey"
+    },
+    {
+      "case": "an unrequested key",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "2", "_|Q165145,item,"], ["Morus", "1", "_"]],
+      "error": "UnrequestedKey"
+    },
+    {
+      "case": "a key answered twice",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "2", "_|Q165145,item,"], ["Quercus robur", "1", "_"]],
+      "error": "RepeatedKey"
+    },
+    {
+      "case": "a record count that differs from the records",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "3", "_|Q165145,item,"]],
+      "error": "Count"
+    },
+    {
+      "case": "a record count with a sign",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "+2", "_|Q165145,item,"]],
+      "error": "Count"
+    },
+    {
+      "case": "a key without its presence record",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "1", "Q165145,item,"]],
+      "error": "NoPresence"
+    },
+    {
+      "case": "a record on an invalid item",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "2", "_|Q0042,item,"]],
+      "error": "Item"
+    },
+    {
+      "case": "a record without three parts",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "2", "_|Q165145,item"]],
+      "error": "Record"
+    },
+    {
+      "case": "a malformed percent-encoding",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "3", "_|Q165145,item,|Q165145,rank,%G1"]],
+      "error": "Encoding"
+    },
+    {
+      "case": "a truncated percent-encoding",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "3", "_|Q165145,item,|Q165145,rank,species%2"]],
+      "error": "Encoding"
+    },
+    {
+      "case": "a value with a character ENCODE_FOR_URI escapes",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "3", "_|Q165145,item,|Q165145,rank,variety group"]],
+      "error": "Encoding"
+    },
+    {
+      "case": "an empty value",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "3", "_|Q165145,item,|Q165145,rank,"]],
+      "error": "Encoding"
+    },
+    {
+      "case": "a value that decodes to invalid UTF-8",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "3", "_|Q165145,item,|Q165145,rank,%FF"]],
+      "error": "Utf8"
+    },
+    {
+      "case": "a field that was not requested",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "3", "_|Q165145,item,|Q165145,P685,317"]],
+      "error": "Field"
+    },
+    {
+      "case": "a field value for an item that was not declared",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "3", "_|Q165145,item,|Q311202,rank,species"]],
+      "error": "Undeclared"
+    },
+    {
+      "case": "the outside-selection marker in a value lookup",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "bindings": [["Quercus robur", "2", "_|Q165145,outside,"]],
+      "error": "Field"
+    },
+    {
+      "case": "head variables other than key, recordCount and records",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "reply": {"head": {"vars": ["name", "recordCount", "records"]}, "results": {"bindings": []}},
+      "error": "Head"
+    },
+    {
+      "case": "no head variables",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "reply": {"results": {"bindings": []}},
+      "error": "Missing"
+    },
+    {
+      "case": "no bindings member",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "reply": {"head": {"vars": ["key", "recordCount", "records"]}, "results": {}},
+      "error": "Missing"
+    },
+    {
+      "case": "bindings that are not an array",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "reply": {"head": {"vars": ["key", "recordCount", "records"]}, "results": {"bindings": {}}},
+      "error": "Type"
+    },
+    {
+      "case": "a binding without its records",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "reply": {"head": {"vars": ["key", "recordCount", "records"]}, "results": {"bindings": [
+        {"key": {"type": "literal", "value": "Quercus robur"}, "recordCount": {"type": "literal", "value": "1"}}
+      ]}},
+      "error": "Missing"
+    },
+    {
+      "case": "a key bound to an IRI",
+      "lookup": "value",
+      "keys": ["Quercus robur"],
+      "reply": {"head": {"vars": ["key", "recordCount", "records"]}, "results": {"bindings": [
+        {"key": {"type": "uri", "value": "Quercus robur"}, "recordCount": {"type": "literal", "value": "1"}, "records": {"type": "literal", "value": "_"}}
+      ]}},
+      "error": "NotLiteral"
+    },
+    {
+      "case": "an item key inside the selection",
+      "lookup": "item",
+      "keys": ["Q165145"],
+      "bindings": [["Q165145", "3", "_|Q165145,item,|Q165145,rank,species"]],
+      "answer": {"Q165145": {"rank": ["species"]}}
+    },
+    {
+      "case": "an item key outside the selection",
+      "lookup": "item",
+      "keys": ["Q42"],
+      "bindings": [["Q42", "2", "_|Q42,outside,"]],
+      "answer": {"Q42": "outside"}
+    },
+    {
+      "case": "an item key unknown to Wikidata",
+      "lookup": "item",
+      "keys": ["Q999999999999"],
+      "bindings": [["Q999999999999", "1", "_"]],
+      "answer": {"Q999999999999": "unknown"}
+    },
+    {
+      "case": "a record on an item other than its key",
+      "lookup": "item",
+      "keys": ["Q131143"],
+      "bindings": [["Q131143", "3", "_|Q311202,item,|Q311202,rank,species"]],
+      "error": "ForeignItem"
+    },
+    {
+      "case": "the outside-selection marker next to other records",
+      "lookup": "item",
+      "keys": ["Q42"],
+      "bindings": [["Q42", "3", "_|Q42,outside,|Q42,item,"]],
+      "error": "OutsideNotAlone"
+    },
+    {
+      "case": "an item key echoed with a leading zero",
+      "lookup": "item",
+      "keys": ["Q42"],
+      "bindings": [["Q042", "1", "_"]],
+      "error": "UnrequestedKey"
+    },
+    {
+      "case": "a requested item key missing from the reply",
+      "lookup": "item",
+      "keys": ["Q42", "Q165145"],
+      "bindings": [["Q42", "2", "_|Q42,outside,"]],
+      "error": "MissingKey"
+    }
+  ]
+}
