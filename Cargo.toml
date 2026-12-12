@@ -1,0 +1,23 @@
+[package]
+name = "wikidata-lookup"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Wikidata item identifiers and strictly checked keyed SPARQL lookups as plain data"
+repository = "https://github.com/commons-research/wikidata-lookup"
+readme = "README.md"
+keywords = ["wikidata", "sparql", "qid"]
+categories = ["parser-implementations", "science"]
+
+[dependencies]
+serde_json = "1"
+thiserror = "2"
+
+[lints.rust]
+missing_docs = "warn"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
