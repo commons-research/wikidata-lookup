@@ -1,0 +1,121 @@
+name: Consumer checks
+
+"on":
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The patch also replaces the copy of the block that taxon-names and chemical-identity pull in.
+env:
+  WIKIDATA_LOOKUP_PATCH: patch."https://github.com/commons-research/wikidata-lookup".wikidata-lookup.path="${{ github.workspace }}/wikidata-lookup"
+
+jobs:
+  public:
+    name: ${{ matrix.consumer }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - consumer: taxon-names
+            repository: commons-research/taxon-names
+            test: cargo test
+          - consumer: chemical-identity
+            repository: commons-research/chemical-identity
+            test: cargo test
+          - consumer: peregrino
+            repository: oolonek/peregrino
+            test: cargo test
+          - consumer: cunaguaro
+            repository: oolonek/cunaguaro
+            test: cargo test --release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: wikidata-lookup
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ matrix.repository }}
+          path: ${{ matrix.consumer }}
+          persist-credentials: false
+
+      # peregrino depends on machaca through the path ../machaca.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.consumer == 'peregrino'
+        with:
+          repository: oolonek/machaca
+          path: machaca
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+
+      - name: Install SQLite development headers
+        if: matrix.consumer == 'peregrino' || matrix.consumer == 'cunaguaro'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libsqlite3-dev
+
+      # Consumers follow the blocks at the tip of main, so their lockfiles are refreshed to match.
+      - name: Point ${{ matrix.consumer }} at this pull request's wikidata-lookup
+        working-directory: ${{ matrix.consumer }}
+        run: cargo update --config "$WIKIDATA_LOOKUP_PATCH"
+
+      - name: Run the tests
+        working-directory: ${{ matrix.consumer }}
+        run: ${{ matrix.test }} --config "$WIKIDATA_LOOKUP_PATCH"
+
+  mapp-db:
+    name: mapp-db
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    env:
+      HAS_MAPP_DB_TOKEN: ${{ secrets.MAPP_DB_READ_TOKEN != '' }}
+    steps:
+      - name: Skip without the mapp-db read token
+        if: env.HAS_MAPP_DB_TOKEN != 'true'
+        run: |
+          message='Skipped mapp-db. This run has no MAPP_DB_READ_TOKEN, as in pull requests from forks.'
+          printf '::notice::%s\n' "$message"
+          printf -- '- %s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.HAS_MAPP_DB_TOKEN == 'true'
+        with:
+          path: wikidata-lookup
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.HAS_MAPP_DB_TOKEN == 'true'
+        with:
+          repository: mapp-metabolomics-unit/mapp-db
+          token: ${{ secrets.MAPP_DB_READ_TOKEN }}
+          path: mapp-db
+          persist-credentials: false
+
+      - name: Install PostgreSQL development headers
+        if: env.HAS_MAPP_DB_TOKEN == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libpq-dev
+
+      # cli/rust-toolchain.toml selects the toolchain, as in mapp-db's own CI.
+      - name: Point mapp-db at this pull request's wikidata-lookup
+        if: env.HAS_MAPP_DB_TOKEN == 'true'
+        working-directory: mapp-db/cli
+        run: cargo update --config "$WIKIDATA_LOOKUP_PATCH"
+
+      # The taxa tests start their own PostgreSQL container.
+      - name: Run the taxa tests
+        if: env.HAS_MAPP_DB_TOKEN == 'true'
+        working-directory: mapp-db/cli
+        run: cargo test --test taxa --config "$WIKIDATA_LOOKUP_PATCH"
