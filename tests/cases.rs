@@ -27,8 +27,8 @@ fn fields() -> Fields {
     fields
         .add_pattern("rank", RANK)
         .expect("rank is a field name");
-    fields.add_property("P846").expect("P846 is a property");
-    fields.add_property("P10585").expect("P10585 is a property");
+    fields.add_wikidata_property("P846").expect("P846 is a property");
+    fields.add_wikidata_property("P10585").expect("P10585 is a property");
     fields
 }
 
@@ -102,7 +102,7 @@ fn qid_rows() {
             let input = text(&row["input"]);
             let parsed = match text(&row["form"]) {
                 "bare" => input.parse::<Qid>(),
-                _ => Qid::from_entity_iri(input),
+                _ => Qid::from_iri(input),
             };
             expect(
                 row,
@@ -135,7 +135,7 @@ fn field_rows() {
                 .expect("add is an array")
                 .iter()
                 .try_for_each(|field| match text(&field[0]) {
-                    "property" => fields.add_property(text(&field[1])),
+                    "property" => fields.add_wikidata_property(text(&field[1])),
                     _ => fields.add_pattern(text(&field[1]), RANK),
                 });
             let outcome = added

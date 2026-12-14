@@ -7,13 +7,13 @@ Wikidata item identifiers and keyed SPARQL lookups with a strict reply check, as
 
 ## Item identifiers
 
-A [`Qid`] is `Q` followed by digits without a leading zero, so `Q42` is accepted and `Q0042`, `q42`, `Q`, `Q0` and `42` are refused. [`Qid::from_entity_iri`] reads `http://www.wikidata.org/entity/Q42` and its `https` form. Identifiers order by their number.
+A [`Qid`] is `Q` followed by digits without a leading zero, so `Q42` is accepted and `Q0042`, `q42`, `Q`, `Q0` and `42` are refused. [`Qid::from_iri`] reads `http://www.wikidata.org/entity/Q42` and its `https` form. Identifiers order by their number.
 
 ```rust
 use wikidata_lookup::Qid;
 
 let douglas_adams: Qid = "Q42".parse()?;
-assert_eq!(Qid::from_entity_iri("https://www.wikidata.org/entity/Q42")?, douglas_adams);
+assert_eq!(Qid::from_iri("https://www.wikidata.org/entity/Q42")?, douglas_adams);
 assert!("Q0042".parse::<Qid>().is_err());
 # Ok::<(), wikidata_lookup::QidError>(())
 ```
@@ -31,7 +31,7 @@ use wikidata_lookup::{Fields, Qid, ValueLookup};
 
 let mut fields = Fields::default();
 fields.add_pattern("rank", r#"?item wdt:P105/rdfs:label ?value . FILTER(LANG(?value) = "en")"#)?;
-fields.add_property("P846")?;
+fields.add_wikidata_property("P846")?;
 
 let lookup = ValueLookup::new(["Quercus robur", "Morus"], "?item wdt:P225 ?key", &fields);
 assert!(lookup.query().contains("?item wdt:P225 ?key"));

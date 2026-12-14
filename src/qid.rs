@@ -27,7 +27,7 @@ impl Qid {
     ///
     /// Returns [`QidError::Iri`] when the text does not start with the entity IRI, and
     /// [`QidError::Identifier`] when the rest is not a valid identifier.
-    pub fn from_entity_iri(iri: &str) -> Result<Self, QidError> {
+    pub fn from_iri(iri: &str) -> Result<Self, QidError> {
         iri.strip_prefix(ENTITY_IRI)
             .or_else(|| iri.strip_prefix(SECURE_ENTITY_IRI))
             .ok_or_else(|| QidError::Iri(iri.to_owned()))?

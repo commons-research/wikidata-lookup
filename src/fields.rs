@@ -32,7 +32,7 @@ impl Fields {
     ///
     /// Returns [`FieldError::Property`] for an invalid identifier and [`FieldError::Duplicate`]
     /// when a field already has that name.
-    pub fn add_property(&mut self, property: &str) -> Result<(), FieldError> {
+    pub fn add_wikidata_property(&mut self, property: &str) -> Result<(), FieldError> {
         if !property.strip_prefix('P').is_some_and(positive_number) {
             return Err(FieldError::Property(property.to_owned()));
         }
